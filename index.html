@@ -205,11 +205,11 @@
       </p>
       <div class="formula-panel">
         <div class="section-kicker">Validator Scoring Function</div>
-        <div class="formula-display">S_i = I(valid_i) · [ 0.20  0.80 · max(0, 1 − L_i / L_max) ] · [ 1 / (1  α · r_i) ]</div>
+        <div class="formula-display">S_i = I(valid_i) · [ 0.20 + 0.80 · max(0, 1 − L_i / L_max) ] · [ 1 / (1 + α · r_i) ]</div>
         <div class="formula-notes">
           <div><strong style="color: var(--text-primary);">Correctness Gate I(valid_i) ∈ {0, 1}</strong><p>Any mismatch in payer, recipient, amount, stateRoot, or SS58 hotkey signature yields an immediate <strong>0.0</strong> score.</p></div>
           <div><strong style="color: var(--text-primary);">Latency Competition (L_max = 10.0s)</strong><p>Among honest miners, faster proof generation earns up to <strong>5× higher</strong> Yuma Consensus emission weight.</p></div>
-          <div><strong style="color: var(--text-primary);">Anti-Sybil Rank Decay (α = 0.5)</strong><p>Valid responses are ranked by speed (r_i = 0, 1, 2...) and decayed by 1 / (1  0.5·r_i), making cloning unprofitable.</p></div>
+          <div><strong style="color: var(--text-primary);">Anti-Sybil Rank Decay (α = 0.5)</strong><p>Valid responses are ranked by speed (r_i = 0, 1, 2...) and decayed by 1 / (1 + 0.5·r_i), making cloning unprofitable.</p></div>
         </div>
       </div>
     </div>
