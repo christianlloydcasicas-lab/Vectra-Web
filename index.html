@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vectra (ν) — Decentralized Multi-Chain State & Payment-Proof Oracle</title>
+  <link rel="icon" type="image/svgxml" href="data:image/svgxml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><rect width=%27100%27 height=%27100%27 fill=%27%23ffffff%27/><text x=%2750%27 y=%2772%27 font-family=%27monospace%27 font-size=%2768%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%230a0a0a%27>ν</text></svg>">
+  <meta name="description" content="Decentralized multi-chain state and payment-proof oracle subnet on Bittensor (NetUID 759) and Subtensor EVM (Chain 945) verifying 7 EVM networks." />
+  <meta property="og:title" content="Vectra (ν) — Bittensor Multi-Chain State Oracle" />
+  <meta property="og:description" content="Deterministic cross-chain verification across 7 EVM networks settled on Subtensor EVM Chain 945 (NetUID 759)." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrainsMono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -387,14 +391,14 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
       // t in: left serif -> down diagonal -> vertex -> curving right ascender
       if (t < 0.14) {
         const u = t / 0.14;
-        return { x: -0.78 + u * 0.24, y: -0.72 + u * 0.06 };
+        return { x: -0.78  u * 0.24, y: -0.72  u * 0.06 };
       } else if (t < 0.52) {
         const u = (t - 0.14) / 0.38;
-        return { x: -0.54 + u * 0.48, y: -0.66 + u * 1.42 };
+        return { x: -0.54  u * 0.48, y: -0.66  u * 1.42 };
       } else {
         const u = (t - 0.52) / 0.48;
         // Smooth exponential curve sweeping upward and inward at the top right
-        const x = -0.06 + Math.sin(u * Math.PI * 0.55) * 0.82;
+        const x = -0.06  Math.sin(u * Math.PI * 0.55) * 0.82;
         const y = 0.76 - Math.pow(u, 0.88) * 1.48;
         return { x, y };
       }
@@ -410,45 +414,45 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
       ctx.save();
       ctx.strokeStyle = "rgba(10, 10, 10, 0.07)";
       ctx.lineWidth = 1;
-      for (let r = 0; r < 3; r++) {
+      for (let r = 0; r < 3; r) {
         ctx.beginPath();
-        const rx = 115 + r * 22;
-        const ry = 38 + r * 10;
-        ctx.ellipse(cx, cy + 12, rx, ry, -0.18, 0, Math.PI * 2);
+        const rx = 115  r * 22;
+        const ry = 38  r * 10;
+        ctx.ellipse(cx, cy  12, rx, ry, -0.18, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
 
       // Draw 14 layered frequency ribbons shaped into the Nu (v) symbol rotating left-to-right
       const strands = 14;
-      for (let s = 0; s < strands; s++) {
+      for (let s = 0; s < strands; s) {
         const strandOffset = (s - (strands - 1) / 2) * 0.055;
-        const alpha = 0.14 + (1 - Math.abs(s - (strands - 1) / 2) / (strands / 2)) * 0.68;
+        const alpha = 0.14  (1 - Math.abs(s - (strands - 1) / 2) / (strands / 2)) * 0.68;
 
         ctx.beginPath();
         ctx.strokeStyle = `rgba(10, 10, 10, ${alpha.toFixed(3)})`;
         ctx.lineWidth = s === Math.floor(strands / 2) ? 2.1 : 1.05;
 
         const steps = 90;
-        for (let i = 0; i <= steps; i++) {
+        for (let i = 0; i <= steps; i) {
           const t = i / steps;
           const base = getNuPoint(t);
 
           // Harmonic wave modulation along the Nu stroke
-          const wave = Math.sin(t * Math.PI * 5 - phase + s * 0.45) * 0.045;
-          const zDepth = strandOffset * 2.2 + Math.cos(t * Math.PI * 3 + phase) * 0.14;
-          const x3d = base.x + strandOffset + wave;
-          const y3d = base.y + wave * 0.4;
+          const wave = Math.sin(t * Math.PI * 5 - phase  s * 0.45) * 0.045;
+          const zDepth = strandOffset * 2.2  Math.cos(t * Math.PI * 3  phase) * 0.14;
+          const x3d = base.x  strandOffset  wave;
+          const y3d = base.y  wave * 0.4;
 
           // Rotate left-to-right around Y-axis
           const cosA = Math.cos(angle);
           const sinA = Math.sin(angle);
           const rotX = x3d * cosA - zDepth * sinA;
-          const rotZ = x3d * sinA + zDepth * cosA;
+          const rotZ = x3d * sinA  zDepth * cosA;
 
           const perspective = 1 / (1 - rotZ * 0.25);
-          const px = cx + rotX * scale * perspective;
-          const py = cy + y3d * scale * perspective;
+          const px = cx  rotX * scale * perspective;
+          const py = cy  y3d * scale * perspective;
 
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
@@ -457,16 +461,16 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
       }
 
       // Glowing harmonic nodes traveling along the primary Nu wave
-      for (let n = 0; n < 3; n++) {
-        const nt = ((phase * 0.08 + n / 3) % 1);
+      for (let n = 0; n < 3; n) {
+        const nt = ((phase * 0.08  n / 3) % 1);
         const pt = getNuPoint(nt);
         const cosA = Math.cos(angle);
         const sinA = Math.sin(angle);
         const rotX = pt.x * cosA;
         const rotZ = pt.x * sinA;
         const perspective = 1 / (1 - rotZ * 0.25);
-        const nx = cx + rotX * scale * perspective;
-        const ny = cy + pt.y * scale * perspective;
+        const nx = cx  rotX * scale * perspective;
+        const ny = cy  pt.y * scale * perspective;
 
         ctx.beginPath();
         ctx.fillStyle = "#16a34a";
@@ -475,8 +479,8 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
       }
 
       // Left-to-right Y-axis rotation
-      angle += 0.012;
-      phase += 0.045;
+      angle = 0.012;
+      phase = 0.045;
       requestAnimationFrame(render);
     }
 
