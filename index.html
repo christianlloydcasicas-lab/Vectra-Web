@@ -377,110 +377,148 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
-    const width = 380;
-    const height = 320;
+    const width = 420;
+    const height = 340;
+    canvas.style.maxWidth = "420px";
+    canvas.style.height = "340px";
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
-    let angle = 0;
+    let angle = -0.35;
     let phase = 0;
+    let tiltX = 0.08;
+    let hoverBoost = 1.0;
 
-    // Parametric points forming a sleek Greek Nu (v) silhouette
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      tiltX = ny * 0.28;
+      hoverBoost = 1.8;
+    });
+    canvas.addEventListener("mouseleave", () => {
+      tiltX = 0.08;
+      hoverBoost = 1.0;
+    });
+
+    // High-precision parametric curve for lowercase Greek Nu (ν)
     function getNuPoint(t) {
-      // t in: left serif -> down diagonal -> vertex -> curving right ascender
       if (t < 0.14) {
+        // Crisp top-left serif entry
         const u = t / 0.14;
-        return { x: -0.78  u * 0.24, y: -0.72  u * 0.06 };
-      } else if (t < 0.52) {
-        const u = (t - 0.14) / 0.38;
-        return { x: -0.54  u * 0.48, y: -0.66  u * 1.42 };
+        return { x: -0.82 + u * 0.26, y: -0.74 + u * 0.05 };
+      } else if (t < 0.50) {
+        // Bold downward diagonal to sharp vertex
+        const u = (t - 0.14) / 0.36;
+        return { x: -0.56 + u * 0.48, y: -0.69 + u * 1.47 };
       } else {
-        const u = (t - 0.52) / 0.48;
-        // Smooth exponential curve sweeping upward and inward at the top right
-        const x = -0.06  Math.sin(u * Math.PI * 0.55) * 0.82;
-        const y = 0.76 - Math.pow(u, 0.88) * 1.48;
+        // Classic graceful concave ascender curving upward and inward
+        const u = (t - 0.50) / 0.50;
+        const x = -0.08 + Math.sin(u * Math.PI * 0.58) * 0.86;
+        const y = 0.78 - Math.pow(u, 0.84) * 1.54;
         return { x, y };
       }
+    }
+
+    function project(x, y, z, cx, cy, scale) {
+      // Rotate around Y-axis (left-to-right)
+      const cosY = Math.cos(angle);
+      const sinY = Math.sin(angle);
+      const rx = x * cosY - z * sinY;
+      const rz1 = x * sinY + z * cosY;
+
+      // Subtle X-axis tilt for 3D depth
+      const cosX = Math.cos(tiltX);
+      const sinX = Math.sin(tiltX);
+      const ry = y * cosX - rz1 * sinX;
+      const rz = y * sinX + rz1 * cosX;
+
+      const perspective = 1 / (1 - rz * 0.22);
+      return {
+        px: cx + rx * scale * perspective,
+        py: cy + ry * scale * perspective,
+        pz: rz
+      };
     }
 
     function render() {
       ctx.clearRect(0, 0, width, height);
       const cx = width / 2;
       const cy = height / 2;
-      const scale = 128;
+      const scale = 136;
 
-      // Subtle orbital frequency rings in background
+      // 1. Subtle precision telemetry grid & orbital wave rings
       ctx.save();
-      ctx.strokeStyle = "rgba(10, 10, 10, 0.07)";
+      ctx.strokeStyle = "rgba(10, 10, 10, 0.05)";
       ctx.lineWidth = 1;
-      for (let r = 0; r < 3; r) {
+      for (let g = -2; g <= 2; g++) {
         ctx.beginPath();
-        const rx = 115  r * 22;
-        const ry = 38  r * 10;
-        ctx.ellipse(cx, cy  12, rx, ry, -0.18, 0, Math.PI * 2);
+        ctx.moveTo(cx - 165, cy + g * 52);
+        ctx.lineTo(cx + 165, cy + g * 52);
+        ctx.stroke();
+      }
+      for (let r = 0; r < 3; r++) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 16, 125 + r * 24, 34 + r * 10, -0.14, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
 
-      // Draw 14 layered frequency ribbons shaped into the Nu (v) symbol rotating left-to-right
-      const strands = 14;
-      for (let s = 0; s < strands; s) {
-        const strandOffset = (s - (strands - 1) / 2) * 0.055;
-        const alpha = 0.14  (1 - Math.abs(s - (strands - 1) / 2) / (strands / 2)) * 0.68;
+      // 2. Render 22 volumetric harmonic frequency strands forming the Nu (ν) ribbon
+      const strands = 22;
+      const midIdx = (strands - 1) / 2;
+      for (let s = 0; s < strands; s++) {
+        const norm = (s - midIdx) / midIdx; // -1 to 1
+        const spread = norm * 0.14;
+        const isCore = Math.abs(s - midIdx) < 0.6;
+        const alpha = isCore ? 0.96 : 0.12 + (1 - Math.abs(norm)) * 0.52;
 
         ctx.beginPath();
         ctx.strokeStyle = `rgba(10, 10, 10, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = s === Math.floor(strands / 2) ? 2.1 : 1.05;
+        ctx.lineWidth = isCore ? 3.2 : 0.95;
 
-        const steps = 90;
-        for (let i = 0; i <= steps; i) {
+        const steps = 110;
+        for (let i = 0; i <= steps; i++) {
           const t = i / steps;
           const base = getNuPoint(t);
 
-          // Harmonic wave modulation along the Nu stroke
-          const wave = Math.sin(t * Math.PI * 5 - phase  s * 0.45) * 0.045;
-          const zDepth = strandOffset * 2.2  Math.cos(t * Math.PI * 3  phase) * 0.14;
-          const x3d = base.x  strandOffset  wave;
-          const y3d = base.y  wave * 0.4;
+          // Taper ribbon thickness at the serif and tip for calligraphic precision
+          const taper = Math.sin(t * Math.PI) * 0.85 + 0.25;
+          // Damped standing wave oscillation along the stroke
+          const harmonic = Math.sin(t * Math.PI * 6 - phase + norm * 1.4) * 0.048 * taper;
+          const zWave = spread * 1.85 + Math.cos(t * Math.PI * 4 + phase * 0.8) * 0.16 * taper;
 
-          // Rotate left-to-right around Y-axis
-          const cosA = Math.cos(angle);
-          const sinA = Math.sin(angle);
-          const rotX = x3d * cosA - zDepth * sinA;
-          const rotZ = x3d * sinA  zDepth * cosA;
+          const x3d = base.x + spread * taper + harmonic;
+          const y3d = base.y + harmonic * 0.35;
 
-          const perspective = 1 / (1 - rotZ * 0.25);
-          const px = cx  rotX * scale * perspective;
-          const py = cy  y3d * scale * perspective;
-
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+          const p = project(x3d, y3d, zWave, cx, cy, scale);
+          if (i === 0) ctx.moveTo(p.px, p.py);
+          else ctx.lineTo(p.px, p.py);
         }
         ctx.stroke();
       }
 
-      // Glowing harmonic nodes traveling along the primary Nu wave
-      for (let n = 0; n < 3; n) {
-        const nt = ((phase * 0.08  n / 3) % 1);
+      // 3. Consensus verification pulse nodes traveling along the Nu frequency spine
+      for (let n = 0; n < 4; n++) {
+        const nt = (phase * 0.055 + n / 4) % 1;
         const pt = getNuPoint(nt);
-        const cosA = Math.cos(angle);
-        const sinA = Math.sin(angle);
-        const rotX = pt.x * cosA;
-        const rotZ = pt.x * sinA;
-        const perspective = 1 / (1 - rotZ * 0.25);
-        const nx = cx  rotX * scale * perspective;
-        const ny = cy  pt.y * scale * perspective;
+        const p = project(pt.x, pt.y, 0, cx, cy, scale);
 
+        // Outer subtle pulse ring
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(22, 163, 74, 0.18)";
+        ctx.arc(p.px, p.py, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner crisp live dot
         ctx.beginPath();
         ctx.fillStyle = "#16a34a";
-        ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+        ctx.arc(p.px, p.py, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Left-to-right Y-axis rotation
-      angle = 0.012;
-      phase = 0.045;
+      angle += 0.011 * hoverBoost;
+      phase += 0.042 * hoverBoost;
       requestAnimationFrame(render);
     }
 
