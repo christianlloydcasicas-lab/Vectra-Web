@@ -580,20 +580,21 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
 
     const t0 = performance.now();
     try {
-      // totalProofsVerified() selector: 0x1b66c00c
-      const countHex = await ethCall(rpcUrl, oracle, "0x1b66c00c");
+      // totalProofsVerified() selector: 0xd246a2a3
+      const countHex = await ethCall(rpcUrl, oracle, "0xd246a2a3");
       const totalVerified = parseInt(countHex, 16);
 
-      // Audit each row's SrcTx via isProofVerified(bytes32) -> selector 0x8d886426
+      // Audit each row's proof via getProof(bytes32) -> selector 0x1b80bb3a
       const rows = document.querySelectorAll("#explore tbody tr");
       let confirmed = 0;
 
       for (const row of rows) {
+        const chainId = row.children[2].textContent.trim();
         const srcCell = row.querySelectorAll(".hash-cell")[0];
         const badge = row.querySelector(".badge-verified");
         const srcHash = srcCell.getAttribute("data-hash").replace(/^0x/, "");
-        const boolHex = await ethCall(rpcUrl, oracle, "0x8d886426" + srcHash);
-        const isTrue = parseInt(boolHex, 16) === 1;
+        const resHex = await ethCall(rpcUrl, oracle, "0x1b80bb3a" + srcHash);
+        const isTrue = resHex && resHex !== "0x" && BigInt(resHex) > 0n;
         if (isTrue) {
           confirmed++;
           badge.textContent = "ON-CHAIN TRUE ✓";
