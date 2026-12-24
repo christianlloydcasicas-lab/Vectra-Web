@@ -24,19 +24,23 @@
     html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text-primary); font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
     header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
-    .nav-container { max-width: 1120px; margin: 0 auto; padding: 1.1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .nav-container { max-width: 1380px; width: 94%; margin: 0 auto; padding: 1.15rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--text-primary); cursor: pointer; }
-    .brand-symbol { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1.5px solid var(--text-primary); font-family: var(--font-mono); font-weight: 600; font-size: 1rem; }
+    .brand-symbol { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-weight: 600; font-size: 1.35rem; line-height: 1; }
     .brand-wordmark { font-weight: 600; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; }
     .brand-tag { font-family: var(--font-mono); font-size: 0.7rem; padding: 0.15rem 0.45rem; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 3px; }
     nav.primary-nav { display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap; }
     nav.primary-nav button, nav.primary-nav a { background: none; border: none; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); text-decoration: none; cursor: pointer; padding: 0.25rem 0; border-bottom: 1.5px solid transparent; transition: all 0.15s ease; }
     nav.primary-nav button:hover, nav.primary-nav a:hover, nav.primary-nav button.active { color: var(--text-primary); border-bottom-color: var(--text-primary); }
-    main { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+    main { max-width: 1380px; width: 94%; margin: 0 auto; padding: 0 1rem; }
     .view-section { display: none; animation: fadeIn 0.2s ease-in-out; }
     .view-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .hero { padding: 5rem 0 3.5rem; max-width: 760px; }
+    .hero-split { display: grid; grid-template-columns: 1.25fr 0.75fr; align-items: center; gap: 2.5rem; padding: 4.5rem 0 3rem; }
+    .hero { max-width: 740px; }
+    .hero-visual { display: flex; align-items: center; justify-content: center; position: relative; min-height: 320px; }
+    #nu-wave-canvas { width: 100%; max-width: 380px; height: 320px; display: block; }
+    @media (max-width: 900px) { .hero-split { grid-template-columns: 1fr; padding: 3.5rem 0 2.5rem; } .hero-visual { min-height: 250px; } }
     .status-pill { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); border: 1px solid var(--border); padding: 0.3rem 0.7rem; margin-bottom: 1.5rem; background: var(--surface); }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-live); }
     h1 { font-size: clamp(2.1rem, 4.5vw, 3.2rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 1.35rem; }
@@ -86,7 +90,7 @@
     .docs-sidebar li a { display: block; padding: 0.35rem 0; font-size: 0.88rem; color: var(--text-secondary); text-decoration: none; }
     .docs-sidebar li a:hover { color: var(--text-primary); }
     pre.code-block { background: var(--surface); border: 1px solid var(--border); padding: 1.25rem; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; overflow-x: auto; margin: 1rem 0 1.75rem; }
-    footer { max-width: 1120px; margin: 4rem auto 0; padding: 2.25rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+    footer { max-width: 1380px; width: 94%; margin: 4rem auto 0; padding: 2.25rem 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
     .footer-links { display: flex; gap: 1.5rem; }
     .footer-links a { color: var(--text-secondary); text-decoration: none; text-transform: uppercase; letter-spacing: 0.08em; }
     .footer-links a:hover { color: var(--text-primary); }
@@ -120,7 +124,8 @@
 <main>
   <!-- VIEW 1: ABOUT -->
   <section id="about" class="view-section active">
-    <div class="hero">
+    <div class="hero-split">
+      <div class="hero">
       <div class="status-pill">
         <span class="status-dot"></span>
         <span>LIVE ON BITTENSOR TESTNET (NETUID 759) &amp; SUBTENSOR EVM (CHAIN 945)</span>
@@ -132,6 +137,10 @@
       <div class="hero-actions">
         <button class="btn btn-primary" onclick="switchView('docs')">Integrate IVectraOracle</button>
         <button class="btn btn-secondary" onclick="switchView('explore')">Inspect Live Proofs (7/7)</button>
+      </div>
+      </div>
+      <div class="hero-visual" aria-label="Vectra Nu Frequency Harmonic Visualization">
+        <canvas id="nu-wave-canvas"></canvas>
       </div>
     </div>
 
@@ -356,6 +365,123 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
       setTimeout(() => { btn.innerText = original; }, 1500);
     });
   }
+</script>
+
+<script>
+  (function initNuFrequency() {
+    const canvas = document.getElementById("nu-wave-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const width = 380;
+    const height = 320;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.scale(dpr, dpr);
+
+    let angle = 0;
+    let phase = 0;
+
+    // Parametric points forming a sleek Greek Nu (v) silhouette
+    function getNuPoint(t) {
+      // t in: left serif -> down diagonal -> vertex -> curving right ascender
+      if (t < 0.14) {
+        const u = t / 0.14;
+        return { x: -0.78 + u * 0.24, y: -0.72 + u * 0.06 };
+      } else if (t < 0.52) {
+        const u = (t - 0.14) / 0.38;
+        return { x: -0.54 + u * 0.48, y: -0.66 + u * 1.42 };
+      } else {
+        const u = (t - 0.52) / 0.48;
+        // Smooth exponential curve sweeping upward and inward at the top right
+        const x = -0.06 + Math.sin(u * Math.PI * 0.55) * 0.82;
+        const y = 0.76 - Math.pow(u, 0.88) * 1.48;
+        return { x, y };
+      }
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+      const cx = width / 2;
+      const cy = height / 2;
+      const scale = 128;
+
+      // Subtle orbital frequency rings in background
+      ctx.save();
+      ctx.strokeStyle = "rgba(10, 10, 10, 0.07)";
+      ctx.lineWidth = 1;
+      for (let r = 0; r < 3; r++) {
+        ctx.beginPath();
+        const rx = 115 + r * 22;
+        const ry = 38 + r * 10;
+        ctx.ellipse(cx, cy + 12, rx, ry, -0.18, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Draw 14 layered frequency ribbons shaped into the Nu (v) symbol rotating left-to-right
+      const strands = 14;
+      for (let s = 0; s < strands; s++) {
+        const strandOffset = (s - (strands - 1) / 2) * 0.055;
+        const alpha = 0.14 + (1 - Math.abs(s - (strands - 1) / 2) / (strands / 2)) * 0.68;
+
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(10, 10, 10, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = s === Math.floor(strands / 2) ? 2.1 : 1.05;
+
+        const steps = 90;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const base = getNuPoint(t);
+
+          // Harmonic wave modulation along the Nu stroke
+          const wave = Math.sin(t * Math.PI * 5 - phase + s * 0.45) * 0.045;
+          const zDepth = strandOffset * 2.2 + Math.cos(t * Math.PI * 3 + phase) * 0.14;
+          const x3d = base.x + strandOffset + wave;
+          const y3d = base.y + wave * 0.4;
+
+          // Rotate left-to-right around Y-axis
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          const rotX = x3d * cosA - zDepth * sinA;
+          const rotZ = x3d * sinA + zDepth * cosA;
+
+          const perspective = 1 / (1 - rotZ * 0.25);
+          const px = cx + rotX * scale * perspective;
+          const py = cy + y3d * scale * perspective;
+
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // Glowing harmonic nodes traveling along the primary Nu wave
+      for (let n = 0; n < 3; n++) {
+        const nt = ((phase * 0.08 + n / 3) % 1);
+        const pt = getNuPoint(nt);
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const rotX = pt.x * cosA;
+        const rotZ = pt.x * sinA;
+        const perspective = 1 / (1 - rotZ * 0.25);
+        const nx = cx + rotX * scale * perspective;
+        const ny = cy + pt.y * scale * perspective;
+
+        ctx.beginPath();
+        ctx.fillStyle = "#16a34a";
+        ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Left-to-right Y-axis rotation
+      angle += 0.012;
+      phase += 0.045;
+      requestAnimationFrame(render);
+    }
+
+    render();
+  })();
 </script>
 </body>
 </html>
