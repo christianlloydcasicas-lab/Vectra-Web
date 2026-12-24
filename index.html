@@ -148,8 +148,11 @@
         <button class="btn btn-secondary" onclick="switchView('explore')">Inspect Live Proofs (7/7)</button>
       </div>
       </div>
-      <div class="hero-visual" aria-label="Vectra Nu Frequency Harmonic Visualization">
+      <div class="hero-visual" style="flex-direction: column; gap: 0.65rem;" aria-label="Vectra 7-Chain to Chain 945 Nu Consensus Visualization">
         <canvas id="nu-wave-canvas"></canvas>
+        <div style="font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase;">
+          7 EVM CHAINS &rarr; &nu; CONSENSUS CORE &rarr; CHAIN 945
+        </div>
       </div>
     </div>
 
@@ -388,57 +391,52 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
-    const width = 420;
+    const width = 440;
     const height = 340;
-    canvas.style.maxWidth = "420px";
+    canvas.style.maxWidth = "440px";
     canvas.style.height = "340px";
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
-    let angle = -0.35;
+    let sweepClock = 0;
     let phase = 0;
-    let tiltX = 0.08;
+    let tiltX = 0.06;
     let hoverBoost = 1.0;
 
     canvas.addEventListener("mousemove", (e) => {
       const rect = canvas.getBoundingClientRect();
       const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      tiltX = ny * 0.28;
-      hoverBoost = 1.8;
+      tiltX = ny * 0.24;
+      hoverBoost = 1.75;
     });
     canvas.addEventListener("mouseleave", () => {
-      tiltX = 0.08;
+      tiltX = 0.06;
       hoverBoost = 1.0;
     });
 
-    // High-precision parametric curve for lowercase Greek Nu (ν)
+    // Parametric lowercase Greek Nu (ν)
     function getNuPoint(t) {
       if (t < 0.14) {
-        // Crisp top-left serif entry
         const u = t / 0.14;
-        return { x: -0.82 + u * 0.26, y: -0.74 + u * 0.05 };
+        return { x: -0.78 + u * 0.24, y: -0.72 + u * 0.05 };
       } else if (t < 0.50) {
-        // Bold downward diagonal to sharp vertex
         const u = (t - 0.14) / 0.36;
-        return { x: -0.56 + u * 0.48, y: -0.69 + u * 1.47 };
+        return { x: -0.54 + u * 0.46, y: -0.67 + u * 1.44 };
       } else {
-        // Classic graceful concave ascender curving upward and inward
         const u = (t - 0.50) / 0.50;
-        const x = -0.08 + Math.sin(u * Math.PI * 0.58) * 0.86;
-        const y = 0.78 - Math.pow(u, 0.84) * 1.54;
+        const x = -0.08 + Math.sin(u * Math.PI * 0.58) * 0.84;
+        const y = 0.77 - Math.pow(u, 0.84) * 1.50;
         return { x, y };
       }
     }
 
-    function project(x, y, z, cx, cy, scale) {
-      // Rotate around Y-axis (left-to-right)
-      const cosY = Math.cos(angle);
-      const sinY = Math.sin(angle);
+    function project(x, y, z, angleY, cx, cy, scale) {
+      const cosY = Math.cos(angleY);
+      const sinY = Math.sin(angleY);
       const rx = x * cosY - z * sinY;
       const rz1 = x * sinY + z * cosY;
 
-      // Subtle X-axis tilt for 3D depth
       const cosX = Math.cos(tiltX);
       const sinX = Math.sin(tiltX);
       const ry = y * cosX - rz1 * sinX;
@@ -447,88 +445,125 @@ python3 -m vectra.validator --wallet vectra --wallet-hotkey validator --miner-ur
       const perspective = 1 / (1 - rz * 0.22);
       return {
         px: cx + rx * scale * perspective,
-        py: cy + ry * scale * perspective,
-        pz: rz
+        py: cy + ry * scale * perspective
       };
     }
 
     function render() {
       ctx.clearRect(0, 0, width, height);
-      const cx = width / 2;
+      const cx = width / 2 + 8;
       const cy = height / 2;
-      const scale = 136;
+      const scale = 132;
 
-      // 1. Subtle precision telemetry grid & orbital wave rings
-      ctx.save();
-      ctx.strokeStyle = "rgba(10, 10, 10, 0.05)";
-      ctx.lineWidth = 1;
-      for (let g = -2; g <= 2; g++) {
-        ctx.beginPath();
-        ctx.moveTo(cx - 165, cy + g * 52);
-        ctx.lineTo(cx + 165, cy + g * 52);
-        ctx.stroke();
-      }
-      for (let r = 0; r < 3; r++) {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + 16, 125 + r * 24, 34 + r * 10, -0.14, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
+      // Clamped ±38 deg (0.66 rad) 3D sweep so Nu never collapses edge-on
+      const angleY = Math.sin(sweepClock) * 0.66;
 
-      // 2. Render 22 volumetric harmonic frequency strands forming the Nu (ν) ribbon
+      // 1. 7 Incoming EVM Chain Telemetry Streams (Left -> Nu Core)
+      const chainCount = 7;
+      for (let c = 0; c < chainCount; c++) {
+        const yOffset = (c - (chainCount - 1) / 2) * 34;
+        const startX = 14;
+        const endX = cx - 92;
+        const ctrlX = (startX + endX) * 0.55;
+
+        ctx.beginPath();
+        ctx.strokeStyle = "rgba(10, 10, 10, 0.09)";
+        ctx.lineWidth = 1;
+        ctx.moveTo(startX, cy + yOffset);
+        ctx.quadraticCurveTo(ctrlX, cy + yOffset * 0.72, endX, cy + yOffset * 0.22);
+        ctx.stroke();
+
+        // Source chain anchor node
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(10, 10, 10, 0.35)";
+        ctx.arc(startX, cy + yOffset, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Traveling proof packet moving along each of the 7 chain streams
+        const u = ((phase * 0.032 + c * 0.142) % 1);
+        const inv = 1 - u;
+        const px = inv * inv * startX + 2 * inv * u * ctrlX + u * u * endX;
+        const py = inv * inv * (cy + yOffset) + 2 * inv * u * (cy + yOffset * 0.72) + u * u * (cy + yOffset * 0.22);
+
+        ctx.beginPath();
+        ctx.fillStyle = u > 0.78 ? "#16a34a" : "rgba(10, 10, 10, 0.65)";
+        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Outgoing Settlement Beam (Nu Core -> Subtensor EVM Chain 945 on Right)
+      const outStartX = cx + 92;
+      const outEndX = width - 16;
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(22, 163, 74, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.moveTo(outStartX, cy);
+      ctx.lineTo(outEndX, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Target Chain 945 destination node
+      ctx.beginPath();
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 1.5;
+      ctx.arc(outEndX, cy, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Settled proof pulse shooting to Chain 945
+      const outU = (phase * 0.065) % 1;
+      const outPx = outStartX + (outEndX - outStartX) * outU;
+      ctx.beginPath();
+      ctx.fillStyle = "#16a34a";
+      ctx.arc(outPx, cy, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 22 Volumetric Harmonic Strands forming the Nu (ν) Consensus Core
       const strands = 22;
       const midIdx = (strands - 1) / 2;
       for (let s = 0; s < strands; s++) {
-        const norm = (s - midIdx) / midIdx; // -1 to 1
-        const spread = norm * 0.14;
+        const norm = (s - midIdx) / midIdx;
+        const spread = norm * 0.135;
         const isCore = Math.abs(s - midIdx) < 0.6;
-        const alpha = isCore ? 0.96 : 0.12 + (1 - Math.abs(norm)) * 0.52;
+        const alpha = isCore ? 0.96 : 0.12 + (1 - Math.abs(norm)) * 0.50;
 
         ctx.beginPath();
         ctx.strokeStyle = `rgba(10, 10, 10, ${alpha.toFixed(3)})`;
         ctx.lineWidth = isCore ? 3.2 : 0.95;
 
-        const steps = 110;
+        const steps = 100;
         for (let i = 0; i <= steps; i++) {
           const t = i / steps;
           const base = getNuPoint(t);
-
-          // Taper ribbon thickness at the serif and tip for calligraphic precision
           const taper = Math.sin(t * Math.PI) * 0.85 + 0.25;
-          // Damped standing wave oscillation along the stroke
-          const harmonic = Math.sin(t * Math.PI * 6 - phase + norm * 1.4) * 0.048 * taper;
-          const zWave = spread * 1.85 + Math.cos(t * Math.PI * 4 + phase * 0.8) * 0.16 * taper;
+          const harmonic = Math.sin(t * Math.PI * 6 - phase + norm * 1.4) * 0.044 * taper;
+          const zWave = spread * 1.8 + Math.cos(t * Math.PI * 4 + phase * 0.8) * 0.15 * taper;
 
-          const x3d = base.x + spread * taper + harmonic;
-          const y3d = base.y + harmonic * 0.35;
-
-          const p = project(x3d, y3d, zWave, cx, cy, scale);
+          const p = project(base.x + spread * taper + harmonic, base.y + harmonic * 0.35, zWave, angleY, cx, cy, scale);
           if (i === 0) ctx.moveTo(p.px, p.py);
           else ctx.lineTo(p.px, p.py);
         }
         ctx.stroke();
       }
 
-      // 3. Consensus verification pulse nodes traveling along the Nu frequency spine
-      for (let n = 0; n < 4; n++) {
-        const nt = (phase * 0.055 + n / 4) % 1;
+      // 4. Active Validator Consensus Nodes along the Nu Spine
+      for (let n = 0; n < 3; n++) {
+        const nt = (phase * 0.055 + n / 3) % 1;
         const pt = getNuPoint(nt);
-        const p = project(pt.x, pt.y, 0, cx, cy, scale);
+        const p = project(pt.x, pt.y, 0, angleY, cx, cy, scale);
 
-        // Outer subtle pulse ring
         ctx.beginPath();
-        ctx.fillStyle = "rgba(22, 163, 74, 0.18)";
-        ctx.arc(p.px, p.py, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(22, 163, 74, 0.20)";
+        ctx.arc(p.px, p.py, 7.0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Inner crisp live dot
         ctx.beginPath();
         ctx.fillStyle = "#16a34a";
-        ctx.arc(p.px, p.py, 3.2, 0, Math.PI * 2);
+        ctx.arc(p.px, p.py, 3.0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      angle += 0.011 * hoverBoost;
+      sweepClock += 0.016 * hoverBoost;
       phase += 0.042 * hoverBoost;
       requestAnimationFrame(render);
     }
